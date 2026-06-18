@@ -1,50 +1,60 @@
-import React, { useState } from 'react'
-import { Trash2, Download, Maximize2, Loader2, AlertCircle, ArrowLeftRight } from 'lucide-react'
+import { useState } from "react";
+import {
+  Trash2,
+  Download,
+  Maximize2,
+  Loader2,
+  ArrowLeftRight,
+} from "lucide-react";
 
 export interface ImageFile {
-  id: string
-  file: File
-  name: string
-  originalSize: number
-  originalWidth: number
-  originalHeight: number
-  originalUrl: string
-  compressedBlob: Blob | null
-  compressedSize: number | null
-  compressedWidth: number | null
-  compressedHeight: number | null
-  compressedUrl: string | null
-  status: 'pending' | 'compressing' | 'success' | 'error'
-  error?: string
+  id: string;
+  file: File;
+  name: string;
+  originalSize: number;
+  originalWidth: number;
+  originalHeight: number;
+  originalUrl: string;
+  compressedBlob: Blob | null;
+  compressedSize: number | null;
+  compressedWidth: number | null;
+  compressedHeight: number | null;
+  compressedUrl: string | null;
+  status: "pending" | "compressing" | "success" | "error";
+  error?: string;
 }
 
 interface ImageCardProps {
-  image: ImageFile
-  onDelete: (id: string) => void
-  onDownload: (image: ImageFile) => void
+  image: ImageFile;
+  onDelete: (id: string) => void;
+  onDownload: (image: ImageFile) => void;
 }
 
 export function formatBytes(bytes: number, decimals = 2) {
-  if (bytes === 0) return '0 Bytes'
-  const k = 1024
-  const dm = decimals < 0 ? 0 : decimals
-  const sizes = ['Bytes', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i]
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
 }
 
-export default function ImageCard({ image, onDelete, onDownload }: ImageCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false)
-  const [sliderPosition, setSliderPosition] = useState(50)
+export default function ImageCard({
+  image,
+  onDelete,
+  onDownload,
+}: ImageCardProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [sliderPosition, setSliderPosition] = useState(50);
 
   const getSavings = () => {
-    if (!image.compressedSize) return null
-    const diff = image.originalSize - image.compressedSize
-    const percentage = Math.round((diff / image.originalSize) * 100)
-    return percentage > 0 ? percentage : 0
-  }
+    if (!image.compressedSize) return null;
+    const diff = image.originalSize - image.compressedSize;
+    const percentage = Math.round((diff / image.originalSize) * 100);
+    return percentage > 0 ? percentage : 0;
+  };
 
-  const savings = getSavings()
+  const savings = getSavings();
 
   return (
     <div className="relative flex flex-col p-4 rounded-xl bg-zinc-900/30 border border-zinc-800/85 hover:border-zinc-700/80 transition-all duration-200 gap-3">
@@ -57,7 +67,7 @@ export default function ImageCard({ image, onDelete, onDownload }: ImageCardProp
             alt={image.name}
             className="w-full h-full object-cover"
           />
-          {image.status === 'compressing' && (
+          {image.status === "compressing" && (
             <div className="absolute inset-0 bg-zinc-950/70 backdrop-blur-xs flex items-center justify-center">
               <Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
             </div>
@@ -67,7 +77,10 @@ export default function ImageCard({ image, onDelete, onDownload }: ImageCardProp
         {/* Info */}
         <div className="flex-1 min-w-0 w-full">
           <div className="flex items-start justify-between gap-2 mb-1">
-            <h4 className="text-sm font-medium text-zinc-200 truncate" title={image.name}>
+            <h4
+              className="text-sm font-medium text-zinc-200 truncate"
+              title={image.name}
+            >
               {image.name}
             </h4>
           </div>
@@ -76,19 +89,25 @@ export default function ImageCard({ image, onDelete, onDownload }: ImageCardProp
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
             <div className="flex items-center gap-1">
               <span className="text-zinc-500">original:</span>
-              <span className="font-medium text-zinc-350">{formatBytes(image.originalSize)}</span>
+              <span className="font-medium text-zinc-350">
+                {formatBytes(image.originalSize)}
+              </span>
               {image.originalWidth > 0 && (
-                <span className="text-[10px] text-zinc-600">({image.originalWidth}x{image.originalHeight})</span>
+                <span className="text-[10px] text-zinc-650">
+                  ({image.originalWidth}x{image.originalHeight})
+                </span>
               )}
             </div>
 
-            {image.status === 'success' && image.compressedSize && (
+            {image.status === "success" && image.compressedSize && (
               <>
                 <span className="text-zinc-700">→</span>
                 <div className="flex flex-wrap items-center gap-1.5 font-medium text-blue-400">
                   <span>{formatBytes(image.compressedSize)}</span>
                   {image.compressedWidth && (
-                    <span className="text-[10px] text-zinc-600">({image.compressedWidth}x{image.compressedHeight})</span>
+                    <span className="text-[10px] text-zinc-600">
+                      ({image.compressedWidth}x{image.compressedHeight})
+                    </span>
                   )}
                   {savings !== null && (
                     <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400">
@@ -102,16 +121,16 @@ export default function ImageCard({ image, onDelete, onDownload }: ImageCardProp
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-1 flex-shrink-0 w-full sm:w-auto justify-end sm:justify-start border-t sm:border-t-0 border-zinc-800/80 pt-2 sm:pt-0">
-          {image.status === 'success' && (
+        <div className="flex items-center gap-1 shrink-0 w-full sm:w-auto justify-end sm:justify-start border-t sm:border-t-0 border-zinc-800/80 pt-2 sm:pt-0">
+          {image.status === "success" && (
             <>
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
                 title="Compare quality inline"
                 className={`p-1.5 rounded-lg transition duration-150 cursor-pointer ${
                   isExpanded
-                    ? 'text-blue-400 bg-blue-950/40 border border-blue-500/20'
-                    : 'text-zinc-400 hover:text-blue-400 hover:bg-blue-950/30 border border-transparent'
+                    ? "text-blue-400 bg-blue-950/40 border border-blue-500/20"
+                    : "text-zinc-400 hover:text-blue-400 hover:bg-blue-950/30 border border-transparent"
                 }`}
               >
                 <Maximize2 className="w-4 h-4" />
@@ -136,9 +155,9 @@ export default function ImageCard({ image, onDelete, onDownload }: ImageCardProp
       </div>
 
       {/* Expanded Compare Slider */}
-      {isExpanded && image.status === 'success' && image.compressedUrl && (
+      {isExpanded && image.status === "success" && image.compressedUrl && (
         <div className="w-full mt-1 border-t border-zinc-800/50 pt-3.5 animate-fadeIn">
-          <div className="relative w-full h-[280px] bg-zinc-950 rounded-lg overflow-hidden select-none border border-zinc-850 flex items-center justify-center">
+          <div className="relative w-full h-70 bg-zinc-950 rounded-lg overflow-hidden select-none border border-zinc-850 flex items-center justify-center">
             {/* Original Image */}
             <div className="absolute inset-0 flex items-center justify-center p-2">
               <img
@@ -154,7 +173,9 @@ export default function ImageCard({ image, onDelete, onDownload }: ImageCardProp
             {/* Compressed Image */}
             <div
               className="absolute inset-0 overflow-hidden flex items-center justify-center p-2"
-              style={{ clipPath: `polygon(${sliderPosition}% 0, 100% 0, 100% 100%, ${sliderPosition}% 100%)` }}
+              style={{
+                clipPath: `polygon(${sliderPosition}% 0, 100% 0, 100% 100%, ${sliderPosition}% 100%)`,
+              }}
             >
               <img
                 src={image.compressedUrl}
@@ -168,7 +189,7 @@ export default function ImageCard({ image, onDelete, onDownload }: ImageCardProp
 
             {/* Split Slider Line */}
             <div
-              className="absolute top-0 bottom-0 w-[1px] bg-blue-500 cursor-ew-resize z-10"
+              className="absolute top-0 bottom-0 w-px bg-blue-500 cursor-ew-resize z-10"
               style={{ left: `${sliderPosition}%` }}
             >
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-zinc-900 border border-blue-500/50 flex items-center justify-center shadow-md">
@@ -190,5 +211,5 @@ export default function ImageCard({ image, onDelete, onDownload }: ImageCardProp
         </div>
       )}
     </div>
-  )
+  );
 }

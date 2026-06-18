@@ -280,7 +280,7 @@ function Home() {
   // Loading skeleton for server-side pre-render
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-[#000000] text-zinc-100 flex flex-col items-center justify-center p-8">
+      <div className="min-h-screen text-zinc-100 flex flex-col items-center justify-center p-8">
         <div className="flex flex-col items-center gap-3">
           <img
             src="/logo.png"
@@ -299,7 +299,7 @@ function Home() {
 
   if (!hasFiles) {
     return (
-      <div className="min-h-screen bg-[#000000] text-zinc-100 flex flex-col items-center justify-center p-6 sm:p-12 select-none">
+      <div className="min-h-screen text-zinc-100 flex flex-col items-center justify-center p-6 sm:p-12 select-none">
         <div className="w-full max-w-xl flex flex-col items-center text-center gap-8 animate-fadeIn">
           {/* Logo & Brand Details */}
           <div className="flex flex-col items-center gap-3">
@@ -351,7 +351,7 @@ function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-[#000000] text-zinc-100 flex flex-col pb-16">
+    <div className="min-h-screen text-zinc-100 flex flex-col pb-16">
       {/* Header */}
       <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 flex items-center justify-between border-b border-zinc-900">
         <div className="flex items-center gap-3.5">

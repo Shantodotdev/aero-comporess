@@ -9,7 +9,18 @@ html,
 body,
 #app {
   min-height: 100%;
-  background-color: #000000; /* Pure Black */
+  background-color: #030408; /* Deep Space Black */
+  background-image:
+    radial-gradient(
+      circle at 50% -120px,
+      rgba(59, 130, 246, 0.07) 0%,
+      transparent 60%
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.015) 1.5px, transparent 1.5px);
+  background-size:
+    100% 100%,
+    28px 28px;
+  background-attachment: fixed;
   color: #f4f4f5; /* Zinc 100 */
   font-family:
     "Inter",

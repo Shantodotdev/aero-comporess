@@ -8,7 +8,6 @@ import ControlPanel from "../components/control-panel";
 import type { CompressionSettings } from "../components/control-panel";
 import type { ImageFile } from "../components/image-card";
 
-import LoadingScreen from "../components/loading-screen";
 import AppHeader from "../components/app-header";
 import HeroSection from "../components/hero-section";
 import StatsBar from "../components/stats-bar";
@@ -21,8 +20,6 @@ export const Route = createFileRoute("/")({ component: Home });
  * compression pipeline logic, and ZIP packaging.
  */
 function Home() {
-  // Mount state tracking to avoid server side rendering flashes
-  const [isMounted, setIsMounted] = useState(false);
   // List of uploaded images in queue
   const [images, setImages] = useState<ImageFile[]>([]);
   // Processing loader status
@@ -41,9 +38,8 @@ function Home() {
     outputFormat: "original",
   });
 
-  // Track mount status and execute memory cleanup of local Object URLs when component unmounts
+  // Execute memory cleanup of local Object URLs when component unmounts
   useEffect(() => {
-    setIsMounted(true);
     return () => {
       images.forEach((img) => {
         URL.revokeObjectURL(img.originalUrl);
@@ -52,7 +48,7 @@ function Home() {
         }
       });
     };
-  }, []);
+  }, [images]);
 
   // Process dropped or selected image files, read their original dimensions, and add to state
   const handleFilesSelected = async (files: File[]) => {
@@ -290,11 +286,6 @@ function Home() {
   const compressedCount = images.filter(
     (img) => img.status === "success",
   ).length;
-
-  // Render server-side placeholder if component is mounting
-  if (!isMounted) {
-    return <LoadingScreen />;
-  }
 
   const hasFiles = images.length > 0;
 

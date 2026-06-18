@@ -2,14 +2,18 @@ import { Lock, Zap, FileImage } from "lucide-react";
 import DropZone from "./drop-zone";
 
 interface HeroSectionProps {
+  // Callback invoked when files are selected or dropped inside the uploader
   onFilesSelected: (files: File[]) => void;
 }
 
+/**
+ * Displays the SaaS hero landing section for empty state, inviting users to drag/drop images.
+ */
 export default function HeroSection({ onFilesSelected }: HeroSectionProps) {
   return (
     <div className="min-h-screen text-zinc-100 flex flex-col items-center justify-center p-6 sm:p-12 select-none">
       <div className="w-full max-w-xl flex flex-col items-center text-center gap-8 animate-fadeIn">
-        {/* Logo & Brand Details */}
+        {/* App Logo & Title Branding Header */}
         <div className="flex flex-col items-center gap-3">
           <img
             src="/logo.png"
@@ -21,7 +25,7 @@ export default function HeroSection({ onFilesSelected }: HeroSectionProps) {
           </h1>
         </div>
 
-        {/* SaaS Copy */}
+        {/* Feature Descriptions & Client-side Execution Copy */}
         <div className="flex flex-col gap-2">
           <p className="text-lg font-medium text-zinc-300">
             Fast, private image compression.
@@ -33,12 +37,12 @@ export default function HeroSection({ onFilesSelected }: HeroSectionProps) {
           </p>
         </div>
 
-        {/* Centered Uploader */}
+        {/* Integrated DropZone Component */}
         <div className="w-full">
           <DropZone onFilesSelected={onFilesSelected} />
         </div>
 
-        {/* Trust Indicators */}
+        {/* Trust Badges Bar */}
         <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-zinc-400">
           <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/10 text-zinc-350">
             <Lock className="w-3.5 h-3.5 text-blue-500" />

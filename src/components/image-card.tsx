@@ -8,28 +8,48 @@ import {
 } from "lucide-react";
 
 export interface ImageFile {
+  // Unique generated id for the image
   id: string;
+  // Browser File object referencing original local file
   file: File;
+  // File name string
   name: string;
+  // Original size in bytes
   originalSize: number;
+  // Original width in pixels
   originalWidth: number;
+  // Original height in pixels
   originalHeight: number;
+  // Object URL of original image preview
   originalUrl: string;
+  // Compressed blob representing compressed output data
   compressedBlob: Blob | null;
+  // Compressed size in bytes
   compressedSize: number | null;
+  // Compressed width in pixels
   compressedWidth: number | null;
+  // Compressed height in pixels
   compressedHeight: number | null;
+  // Object URL of compressed image preview
   compressedUrl: string | null;
+  // Compression processing status enum
   status: "pending" | "compressing" | "success" | "error";
+  // Compression engine error message if operation fails
   error?: string;
 }
 
 interface ImageCardProps {
+  // Individual image queue file state
   image: ImageFile;
+  // Callback when user wants to delete this specific image
   onDelete: (id: string) => void;
+  // Callback when user triggers download of compressed file
   onDownload: (image: ImageFile) => void;
 }
 
+/**
+ * Formats file size in bytes to human-readable strings (e.g. KB, MB).
+ */
 export function formatBytes(bytes: number, decimals = 2) {
   if (bytes === 0) return "0 Bytes";
   const k = 1024;
@@ -39,6 +59,9 @@ export function formatBytes(bytes: number, decimals = 2) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
 }
 
+/**
+ * Displays compression stats for a file and features an inline interactive split-slider comparison.
+ */
 export default function ImageCard({
   image,
   onDelete,
@@ -47,6 +70,7 @@ export default function ImageCard({
   const [isExpanded, setIsExpanded] = useState(false);
   const [sliderPosition, setSliderPosition] = useState(50);
 
+  // Compute percentage savings
   const getSavings = () => {
     if (!image.compressedSize) return null;
     const diff = image.originalSize - image.compressedSize;
@@ -60,7 +84,7 @@ export default function ImageCard({
     <div className="relative flex flex-col p-4 rounded-xl bg-zinc-900/30 border border-zinc-800/85 hover:border-zinc-700/80 transition-all duration-200 gap-3">
       {/* Top Row: File Details & Actions */}
       <div className="flex flex-col sm:flex-row items-center gap-4 w-full">
-        {/* Thumbnail */}
+        {/* Thumbnail representing original image with loading indicator during compression */}
         <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800 shrink-0 flex items-center justify-center">
           <img
             src={image.originalUrl}
@@ -74,7 +98,7 @@ export default function ImageCard({
           )}
         </div>
 
-        {/* Info */}
+        {/* Info panel showing original sizes and processed sizes/savings metrics */}
         <div className="flex-1 min-w-0 w-full">
           <div className="flex items-start justify-between gap-2 mb-1">
             <h4
@@ -120,7 +144,7 @@ export default function ImageCard({
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Action Buttons: Expand slider preview, download individual file, delete card */}
         <div className="flex items-center gap-1 shrink-0 w-full sm:w-auto justify-end sm:justify-start border-t sm:border-t-0 border-zinc-800/80 pt-2 sm:pt-0">
           {image.status === "success" && (
             <>
@@ -154,11 +178,11 @@ export default function ImageCard({
         </div>
       </div>
 
-      {/* Expanded Compare Slider */}
+      {/* Expanded Compare Slider using clipping mask polygon */}
       {isExpanded && image.status === "success" && image.compressedUrl && (
         <div className="w-full mt-1 border-t border-zinc-800/50 pt-3.5 animate-fadeIn">
           <div className="relative w-full h-70 bg-zinc-950 rounded-lg overflow-hidden select-none border border-zinc-850 flex items-center justify-center">
-            {/* Original Image */}
+            {/* Original Image Background Layer */}
             <div className="absolute inset-0 flex items-center justify-center p-2">
               <img
                 src={image.originalUrl}
@@ -170,7 +194,7 @@ export default function ImageCard({
               </span>
             </div>
 
-            {/* Compressed Image */}
+            {/* Compressed Image Foreground Layer with CSS Clip-path polygon mask */}
             <div
               className="absolute inset-0 overflow-hidden flex items-center justify-center p-2"
               style={{
@@ -187,7 +211,7 @@ export default function ImageCard({
               </span>
             </div>
 
-            {/* Split Slider Line */}
+            {/* Visual separator line tracking slider input position */}
             <div
               className="absolute top-0 bottom-0 w-px bg-blue-500 cursor-ew-resize z-10"
               style={{ left: `${sliderPosition}%` }}
@@ -197,7 +221,7 @@ export default function ImageCard({
               </div>
             </div>
 
-            {/* Range Input Slider overlay */}
+            {/* Invisible native range slider to control partition position */}
             <input
               type="range"
               min="0"

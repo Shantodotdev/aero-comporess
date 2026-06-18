@@ -1,15 +1,21 @@
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
+import type { DragEvent, ChangeEvent } from "react";
 import { UploadCloud, Image as ImageIcon } from "lucide-react";
 
 interface DropZoneProps {
+  // Callback function triggered when valid image files are selected or dropped
   onFilesSelected: (files: File[]) => void;
 }
 
+/**
+ * Handles drag and drop events, as well as file explorer selections, for queuing images.
+ */
 export default function DropZone({ onFilesSelected }: DropZoneProps) {
   const [isDragActive, setIsDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleDrag = (e: React.DragEvent) => {
+  // Manage hover/drag states to toggle background highlights
+  const handleDrag = (e: DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.type === "dragenter" || e.type === "dragover") {
@@ -19,7 +25,8 @@ export default function DropZone({ onFilesSelected }: DropZoneProps) {
     }
   };
 
-  const handleDrop = (e: React.DragEvent) => {
+  // Process files dropped into the zone, filtering out non-image files
+  const handleDrop = (e: DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragActive(false);
@@ -35,7 +42,8 @@ export default function DropZone({ onFilesSelected }: DropZoneProps) {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Process files selected via the native browser dialog
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
     if (e.target.files && e.target.files.length > 0) {
       const filesArray = Array.from(e.target.files);
@@ -48,6 +56,7 @@ export default function DropZone({ onFilesSelected }: DropZoneProps) {
     }
   };
 
+  // Programmatically trigger click on hidden file input
   const onButtonClick = () => {
     fileInputRef.current?.click();
   };
@@ -75,6 +84,7 @@ export default function DropZone({ onFilesSelected }: DropZoneProps) {
       />
 
       <div className="flex flex-col items-center text-center">
+        {/* Toggle between cloud upload and static image icons depending on drag interaction */}
         <div
           className={`p-3.5 mb-3 rounded-full transition-all duration-200 ${
             isDragActive
@@ -96,6 +106,7 @@ export default function DropZone({ onFilesSelected }: DropZoneProps) {
           Supports PNG, JPEG, WebP, SVG, and GIF.
         </p>
 
+        {/* Trigger files exploration manually */}
         <button
           type="button"
           onClick={(e) => {

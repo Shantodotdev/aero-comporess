@@ -1,6 +1,10 @@
+/**
+ * Renders a full-screen loading state before the application mounts on the client.
+ */
 export default function LoadingScreen() {
   return (
     <div className="min-h-screen text-zinc-100 flex flex-col items-center justify-center p-8">
+      {/* Center container for logo and loading title */}
       <div className="flex flex-col items-center gap-3">
         <img
           src="/logo.png"

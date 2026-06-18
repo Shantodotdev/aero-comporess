@@ -8,25 +8,42 @@ import {
 } from "lucide-react";
 
 export interface CompressionSettings {
+  // Quality or Target File Size mode selection
   mode: "quality" | "targetSize";
-  quality: number; // 1 to 100
-  targetSizeKb: number; // in KB
+  // Value from 1 to 100 representing compression quality
+  quality: number;
+  // Specific target size limit in KB
+  targetSizeKb: number;
+  // Flag indicating if resolution resizing is enabled
   resizeEnabled: boolean;
+  // Choice between scaling by percentage or constraint boundaries
   resizeMode: "percentage" | "dimensions";
-  scalePercentage: number; // 10 to 100
+  // Percentage scaling factor from 10 to 100
+  scalePercentage: number;
+  // Maximum pixel width boundary
   maxWidth: number;
+  // Maximum pixel height boundary
   maxHeight: number;
+  // Output conversion format selection
   outputFormat: "original" | "image/jpeg" | "image/png" | "image/webp";
 }
 
 interface ControlPanelProps {
+  // Current compression configuration state
   settings: CompressionSettings;
+  // State modifier callback to update parent state settings
   onChange: (settings: CompressionSettings) => void;
+  // Callback trigger to initiate batch compression pipeline
   onApplyAll: () => void;
+  // State indicating if compression pipeline is executing
   isProcessing: boolean;
+  // State indicating if there are files loaded in the queue
   hasFiles: boolean;
 }
 
+/**
+ * Handles the configuration settings sidebar including compression modes, format conversions, and dimensions.
+ */
 export default function ControlPanel({
   settings,
   onChange,
@@ -34,6 +51,7 @@ export default function ControlPanel({
   isProcessing,
   hasFiles,
 }: ControlPanelProps) {
+  // Update a single key-value field inside the settings object
   const updateSetting = <TKey extends keyof CompressionSettings>(
     key: TKey,
     value: CompressionSettings[TKey],
@@ -44,6 +62,7 @@ export default function ControlPanel({
     });
   };
 
+  // Restore compression properties back to their standard system defaults
   const handleReset = () => {
     onChange({
       mode: "quality",
@@ -60,6 +79,7 @@ export default function ControlPanel({
 
   return (
     <div className="w-full flex flex-col gap-5 p-5 rounded-xl bg-zinc-900/40 border border-zinc-800/80 h-fit">
+      {/* Settings Panel Header Controls */}
       <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
         <div className="flex items-center gap-2">
           <Settings className="w-4 h-4 text-blue-500" />
@@ -76,7 +96,7 @@ export default function ControlPanel({
         </button>
       </div>
 
-      {/* Mode Selector */}
+      {/* Mode Selector Option: Balanced Quality vs Target Size */}
       <div className="flex flex-col gap-2">
         <label className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
           <Sliders className="w-3.5 h-3.5 text-blue-500" /> Compression mode
@@ -109,7 +129,7 @@ export default function ControlPanel({
         </div>
       </div>
 
-      {/* Mode Settings Options */}
+      {/* Mode Settings Options: Quality Slider or target KB Input */}
       {settings.mode === "quality" ? (
         <div className="flex flex-col gap-2">
           <div className="flex justify-between items-center">
@@ -168,7 +188,7 @@ export default function ControlPanel({
         </div>
       )}
 
-      {/* Format Conversion */}
+      {/* Format Conversion Select Box */}
       <div className="flex flex-col gap-2">
         <label className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
           <FileType className="w-3.5 h-3.5 text-blue-500" /> Convert format
@@ -192,7 +212,7 @@ export default function ControlPanel({
         )}
       </div>
 
-      {/* Image Resizing */}
+      {/* Image Resizing Controls Toggle */}
       <div className="flex flex-col gap-3 border-t border-zinc-800/80 pt-3.5">
         <div className="flex items-center justify-between">
           <label className="text-xs font-medium text-zinc-400 flex items-center gap-1.5 cursor-pointer">
@@ -218,9 +238,10 @@ export default function ControlPanel({
           </button>
         </div>
 
+        {/* Resizing Properties Details Drawer */}
         {settings.resizeEnabled && (
           <div className="flex flex-col gap-3 bg-zinc-950/60 p-3 rounded-lg border border-zinc-805/50 animate-fadeIn">
-            {/* Resize Mode */}
+            {/* Resize Mode Selector */}
             <div className="grid grid-cols-2 gap-1 bg-zinc-950 p-0.5 rounded-md border border-zinc-900">
               <button
                 type="button"
@@ -248,6 +269,7 @@ export default function ControlPanel({
               </button>
             </div>
 
+            {/* Scale Percent Slider or Width/Height Boundaries Inputs */}
             {settings.resizeMode === "percentage" ? (
               <div className="flex flex-col gap-2">
                 <div className="flex justify-between">
@@ -318,7 +340,7 @@ export default function ControlPanel({
         )}
       </div>
 
-      {/* Compress Button */}
+      {/* Trigger compression for all images in queue */}
       <button
         onClick={onApplyAll}
         disabled={isProcessing || !hasFiles}

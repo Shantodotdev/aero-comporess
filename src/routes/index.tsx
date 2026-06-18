@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import imageCompression from "browser-image-compression";
 import JSZip from "jszip";
 
@@ -22,6 +22,8 @@ export const Route = createFileRoute("/")({ component: Home });
 function Home() {
   // List of uploaded images in queue
   const [images, setImages] = useState<ImageFile[]>([]);
+  // Keep track of the latest images state to react to deletion events in parallel compression tasks
+  const imagesRef = useRef(images);
   // Processing loader status
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -37,6 +39,11 @@ function Home() {
     maxHeight: 1080,
     outputFormat: "original",
   });
+
+  // Update the ref whenever the images state changes
+  useEffect(() => {
+    imagesRef.current = images;
+  }, [images]);
 
   // Execute memory cleanup of local Object URLs when component unmounts
   useEffect(() => {
@@ -135,12 +142,33 @@ function Home() {
     document.body.removeChild(link);
   };
 
-  // Run sequential compression on all files currently loaded in queue
+  // Run parallel compression on all files currently loaded in queue with a calculated limit
   const handleApplyCompression = async () => {
     if (images.length === 0) return;
     setIsProcessing(true);
 
-    for (const img of images) {
+    // Limit concurrency to half of logical cores, capped between 1 and 4 concurrent tasks
+    const concurrencyLimit = Math.max(
+      1,
+      Math.min(4, Math.floor((navigator.hardwareConcurrency || 4) / 2)),
+    );
+
+    let index = 0;
+
+    // Concurrency pool worker that fetches the next pending item in the queue snapshot
+    const executeNext = async (): Promise<void> => {
+      if (index >= images.length) return;
+      const img = images[index++];
+
+      // Verify the image was not deleted mid-processing before starting compression
+      const isStillInQueue = imagesRef.current.some(
+        (item) => item.id === img.id,
+      );
+      if (!isStillInQueue) {
+        await executeNext();
+        return;
+      }
+
       // Set status to compressing for current file card
       setImages((prev) =>
         prev.map((item) =>
@@ -233,7 +261,19 @@ function Home() {
           ),
         );
       }
+
+      // Proceed to the next image in the queue
+      await executeNext();
+    };
+
+    // Spawn initial worker pool
+    const workers: Promise<void>[] = [];
+    for (let i = 0; i < Math.min(concurrencyLimit, images.length); i++) {
+      workers.push(executeNext());
     }
+
+    // Wait for all spawned concurrent task workers to finish
+    await Promise.all(workers);
 
     setIsProcessing(false);
   };

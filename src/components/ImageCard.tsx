@@ -1,182 +1,194 @@
-import {
-  Trash2,
-  Download,
-  Maximize2,
-  Loader2,
-  AlertCircle,
-  CheckCircle2,
-} from "lucide-react";
+import React, { useState } from 'react'
+import { Trash2, Download, Maximize2, Loader2, AlertCircle, ArrowLeftRight } from 'lucide-react'
 
 export interface ImageFile {
-  id: string;
-  file: File;
-  name: string;
-  originalSize: number;
-  originalWidth: number;
-  originalHeight: number;
-  originalUrl: string;
-  compressedBlob: Blob | null;
-  compressedSize: number | null;
-  compressedWidth: number | null;
-  compressedHeight: number | null;
-  compressedUrl: string | null;
-  status: "pending" | "compressing" | "success" | "error";
-  error?: string;
+  id: string
+  file: File
+  name: string
+  originalSize: number
+  originalWidth: number
+  originalHeight: number
+  originalUrl: string
+  compressedBlob: Blob | null
+  compressedSize: number | null
+  compressedWidth: number | null
+  compressedHeight: number | null
+  compressedUrl: string | null
+  status: 'pending' | 'compressing' | 'success' | 'error'
+  error?: string
 }
 
 interface ImageCardProps {
-  image: ImageFile;
-  onDelete: (id: string) => void;
-  onDownload: (image: ImageFile) => void;
-  onCompare: (image: ImageFile) => void;
+  image: ImageFile
+  onDelete: (id: string) => void
+  onDownload: (image: ImageFile) => void
 }
 
 export function formatBytes(bytes: number, decimals = 2) {
-  if (bytes === 0) return "0 Bytes";
-  const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ["Bytes", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const dm = decimals < 0 ? 0 : decimals
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i]
 }
 
-export default function ImageCard({
-  image,
-  onDelete,
-  onDownload,
-  onCompare,
-}: ImageCardProps) {
-  const getSavings = () => {
-    if (!image.compressedSize) return null;
-    const diff = image.originalSize - image.compressedSize;
-    const percentage = Math.round((diff / image.originalSize) * 100);
-    return percentage > 0 ? percentage : 0;
-  };
+export default function ImageCard({ image, onDelete, onDownload }: ImageCardProps) {
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [sliderPosition, setSliderPosition] = useState(50)
 
-  const savings = getSavings();
+  const getSavings = () => {
+    if (!image.compressedSize) return null
+    const diff = image.originalSize - image.compressedSize
+    const percentage = Math.round((diff / image.originalSize) * 100)
+    return percentage > 0 ? percentage : 0
+  }
+
+  const savings = getSavings()
 
   return (
-    <div className="relative flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-xl bg-zinc-900/30 border border-zinc-800/85 hover:border-blue-500/30 transition-all duration-200">
-      {/* Thumbnail */}
-      <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800 shrink-0 flex items-center justify-center">
-        <img
-          src={image.originalUrl}
-          alt={image.name}
-          className="w-full h-full object-cover"
-        />
-        {image.status === "compressing" && (
-          <div className="absolute inset-0 bg-zinc-950/70 backdrop-blur-xs flex items-center justify-center">
-            <Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
-          </div>
-        )}
-      </div>
+    <div className="relative flex flex-col p-4 rounded-xl bg-zinc-900/30 border border-zinc-800/85 hover:border-zinc-700/80 transition-all duration-200 gap-3">
+      {/* Top Row: File Details & Actions */}
+      <div className="flex flex-col sm:flex-row items-center gap-4 w-full">
+        {/* Thumbnail */}
+        <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800 shrink-0 flex items-center justify-center">
+          <img
+            src={image.originalUrl}
+            alt={image.name}
+            className="w-full h-full object-cover"
+          />
+          {image.status === 'compressing' && (
+            <div className="absolute inset-0 bg-zinc-950/70 backdrop-blur-xs flex items-center justify-center">
+              <Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
+            </div>
+          )}
+        </div>
 
-      {/* Info */}
-      <div className="flex-1 min-w-0 w-full">
-        <div className="flex items-start justify-between gap-2 mb-1">
-          <h4
-            className="text-sm font-medium text-zinc-200 truncate"
-            title={image.name}
+        {/* Info */}
+        <div className="flex-1 min-w-0 w-full">
+          <div className="flex items-start justify-between gap-2 mb-1">
+            <h4 className="text-sm font-medium text-zinc-200 truncate" title={image.name}>
+              {image.name}
+            </h4>
+          </div>
+
+          {/* Sizes & Savings row */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
+            <div className="flex items-center gap-1">
+              <span className="text-zinc-500">original:</span>
+              <span className="font-medium text-zinc-350">{formatBytes(image.originalSize)}</span>
+              {image.originalWidth > 0 && (
+                <span className="text-[10px] text-zinc-600">({image.originalWidth}x{image.originalHeight})</span>
+              )}
+            </div>
+
+            {image.status === 'success' && image.compressedSize && (
+              <>
+                <span className="text-zinc-700">→</span>
+                <div className="flex flex-wrap items-center gap-1.5 font-medium text-blue-400">
+                  <span>{formatBytes(image.compressedSize)}</span>
+                  {image.compressedWidth && (
+                    <span className="text-[10px] text-zinc-600">({image.compressedWidth}x{image.compressedHeight})</span>
+                  )}
+                  {savings !== null && (
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400">
+                      -{savings}%
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex items-center gap-1 flex-shrink-0 w-full sm:w-auto justify-end sm:justify-start border-t sm:border-t-0 border-zinc-800/80 pt-2 sm:pt-0">
+          {image.status === 'success' && (
+            <>
+              <button
+                onClick={() => setIsExpanded(!isExpanded)}
+                title="Compare quality inline"
+                className={`p-1.5 rounded-lg transition duration-150 cursor-pointer ${
+                  isExpanded
+                    ? 'text-blue-400 bg-blue-950/40 border border-blue-500/20'
+                    : 'text-zinc-400 hover:text-blue-400 hover:bg-blue-950/30 border border-transparent'
+                }`}
+              >
+                <Maximize2 className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => onDownload(image)}
+                title="Download image"
+                className="p-1.5 text-zinc-400 hover:text-blue-400 hover:bg-blue-950/30 rounded-lg transition duration-150 cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+              </button>
+            </>
+          )}
+          <button
+            onClick={() => onDelete(image.id)}
+            title="Remove from queue"
+            className="p-1.5 text-zinc-400 hover:text-rose-455 hover:bg-rose-500/10 rounded-lg transition duration-150 cursor-pointer"
           >
-            {image.name}
-          </h4>
-          {image.status === "success" && savings !== null && (
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
-              -{savings}%
-            </span>
-          )}
+            <Trash2 className="w-4 h-4" />
+          </button>
         </div>
+      </div>
 
-        {/* File sizes and dimensions */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-1 gap-x-4 text-xs text-zinc-400">
-          <div>
-            <span className="text-zinc-500">Original:</span>{" "}
-            <span className="font-medium text-zinc-350">
-              {formatBytes(image.originalSize)}
-            </span>
+      {/* Expanded Compare Slider */}
+      {isExpanded && image.status === 'success' && image.compressedUrl && (
+        <div className="w-full mt-1 border-t border-zinc-800/50 pt-3.5 animate-fadeIn">
+          <div className="relative w-full h-[280px] bg-zinc-950 rounded-lg overflow-hidden select-none border border-zinc-850 flex items-center justify-center">
+            {/* Original Image */}
+            <div className="absolute inset-0 flex items-center justify-center p-2">
+              <img
+                src={image.originalUrl}
+                alt="Original"
+                className="max-w-full max-h-full object-contain pointer-events-none rounded"
+              />
+              <span className="absolute bottom-2.5 left-2.5 bg-zinc-950/80 backdrop-blur-sm text-[8px] font-medium px-2 py-0.5 rounded border border-zinc-800 text-zinc-400 uppercase tracking-wider">
+                original
+              </span>
+            </div>
+
+            {/* Compressed Image */}
+            <div
+              className="absolute inset-0 overflow-hidden flex items-center justify-center p-2"
+              style={{ clipPath: `polygon(${sliderPosition}% 0, 100% 0, 100% 100%, ${sliderPosition}% 100%)` }}
+            >
+              <img
+                src={image.compressedUrl}
+                alt="Compressed"
+                className="max-w-full max-h-full object-contain pointer-events-none rounded"
+              />
+              <span className="absolute bottom-2.5 right-2.5 bg-blue-950/80 backdrop-blur-sm text-[8px] font-medium px-2 py-0.5 rounded border border-blue-500/20 text-blue-400 uppercase tracking-wider">
+                compressed
+              </span>
+            </div>
+
+            {/* Split Slider Line */}
+            <div
+              className="absolute top-0 bottom-0 w-[1px] bg-blue-500 cursor-ew-resize z-10"
+              style={{ left: `${sliderPosition}%` }}
+            >
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-zinc-900 border border-blue-500/50 flex items-center justify-center shadow-md">
+                <ArrowLeftRight className="w-2.5 h-2.5 text-blue-400" />
+              </div>
+            </div>
+
+            {/* Range Input Slider overlay */}
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="0.1"
+              value={sliderPosition}
+              onChange={(e) => setSliderPosition(parseFloat(e.target.value))}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20"
+            />
           </div>
-          {image.originalWidth > 0 && (
-            <div className="hidden sm:block">
-              <span className="text-zinc-500">Size:</span>{" "}
-              <span className="font-medium text-zinc-350">
-                {image.originalWidth}x{image.originalHeight}
-              </span>
-            </div>
-          )}
-          {image.status === "success" && image.compressedSize && (
-            <div>
-              <span className="text-zinc-500">Compressed:</span>{" "}
-              <span className="font-semibold text-blue-400">
-                {formatBytes(image.compressedSize)}
-              </span>
-            </div>
-          )}
-          {image.status === "success" && image.compressedWidth && (
-            <div className="hidden sm:block">
-              <span className="text-zinc-500">New size:</span>{" "}
-              <span className="font-medium text-zinc-300">
-                {image.compressedWidth}x{image.compressedHeight}
-              </span>
-            </div>
-          )}
         </div>
-
-        {/* Status indicator */}
-        <div className="mt-1.5 flex items-center gap-2">
-          {image.status === "pending" && (
-            <span className="inline-flex items-center text-[11px] font-medium text-zinc-500">
-              Ready to compress
-            </span>
-          )}
-          {image.status === "compressing" && (
-            <span className="inline-flex items-center text-[11px] font-medium text-blue-450 gap-1">
-              Compressing...
-            </span>
-          )}
-          {image.status === "success" && (
-            <span className="inline-flex items-center text-[11px] font-medium text-blue-400 gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Done
-            </span>
-          )}
-          {image.status === "error" && (
-            <span
-              className="inline-flex items-center text-[11px] font-medium text-rose-500 gap-1"
-              title={image.error}
-            >
-              <AlertCircle className="w-3.5 h-3.5" /> {image.error || "Failed"}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Action Buttons */}
-      <div className="flex items-center gap-1 shrink-0 w-full sm:w-auto justify-end sm:justify-start border-t sm:border-t-0 border-zinc-800/80 pt-2 sm:pt-0">
-        {image.status === "success" && (
-          <>
-            <button
-              onClick={() => onCompare(image)}
-              title="Compare quality"
-              className="p-1.5 text-zinc-400 hover:text-blue-400 hover:bg-blue-950/30 rounded-lg transition duration-150 cursor-pointer"
-            >
-              <Maximize2 className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => onDownload(image)}
-              title="Download image"
-              className="p-1.5 text-zinc-400 hover:text-blue-400 hover:bg-blue-950/30 rounded-lg transition duration-150 cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-            </button>
-          </>
-        )}
-        <button
-          onClick={() => onDelete(image.id)}
-          title="Remove from queue"
-          className="p-1.5 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition duration-150 cursor-pointer"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
-      </div>
+      )}
     </div>
-  );
+  )
 }
